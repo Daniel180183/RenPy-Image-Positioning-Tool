@@ -1,0 +1,120 @@
+===== TEST 1: LAUFENDER PROZESS =====
+PyExc_RuntimeError: NICHT GEFUNDEN
+PyExc_OSError: NICHT GEFUNDEN
+PyExc_OverflowError: NICHT GEFUNDEN
+PyExc_TypeError: NICHT GEFUNDEN
+PyExc_ValueError: NICHT GEFUNDEN
+
+===== TEST 2: LIBRENPYTHON.SO =====
+PyExc_RuntimeError: NICHT GEFUNDEN
+PyExc_OSError: NICHT GEFUNDEN
+PyExc_OverflowError: NICHT GEFUNDEN
+PyExc_TypeError: NICHT GEFUNDEN
+PyExc_ValueError: NICHT GEFUNDEN
+
+===== TEST 3: GELADENE BIBLIOTHEKEN =====
+701438f66000-701438f68000 r--p 00000000 08:22 55574549                   /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2
+701438f68000-701438fd6000 r-xp 00002000 08:22 55574549                   /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2
+701438fd6000-701438ffe000 r--p 00070000 08:22 55574549                   /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2
+701438ffe000-701438fff000 r--p 00097000 08:22 55574549                   /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2
+701438fff000-701439000000 rw-p 00098000 08:22 55574549                   /usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.11.2
+701439000000-70143909d000 r--p 00000000 08:22 55576506                   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+70143909d000-7014391e5000 r-xp 0009d000 08:22 55576506                   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+7014391e5000-70143926c000 r--p 001e5000 08:22 55576506                   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+70143926c000-701439277000 r--p 0026b000 08:22 55576506                   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+701439277000-70143927a000 rw-p 00276000 08:22 55576506                   /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33
+7014392ac000-7014392b3000 r--p 00000000 08:22 55575627                   /usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0
+7014392b3000-7014392d7000 r-xp 00007000 08:22 55575627                   /usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0
+7014392d7000-7014392e0000 r--p 0002b000 08:22 55575627                   /usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0
+7014392e0000-7014392e6000 r--p 00033000 08:22 55575627                   /usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0
+7014392e6000-7014392e7000 rw-p 00039000 08:22 55575627                   /usr/lib/x86_64-linux-gnu/libblkid.so.1.1.0
+7014392e7000-701439305000 r--p 00000000 08:22 55578749                   /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0
+701439305000-7014393a5000 r-xp 0001e000 08:22 55578749                   /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0
+7014393a5000-70143942d000 r--p 000be000 08:22 55578749                   /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0
+70143942d000-70143942e000 r--p 00146000 08:22 55578749                   /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0
+70143942e000-70143942f000 rw-p 00147000 08:22 55578749                   /usr/lib/x86_64-linux-gnu/libglib-2.0.so.0.8000.0
+701439430000-701439469000 r--p 00000000 08:22 55575159                   /usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0
+701439469000-701439580000 r-xp 00039000 08:22 55575159                   /usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0
+701439580000-7014395f5000 r--p 00150000 08:22 55575159                   /usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0
+7014395f5000-7014395fd000 r--p 001c4000 08:22 55575159                   /usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0
+7014395fd000-7014395fe000 rw-p 001cc000 08:22 55575159                   /usr/lib/x86_64-linux-gnu/libgio-2.0.so.0.8000.0
+701439600000-7014396d2000 r--p 00000000 08:22 55608516                   /usr/lib/x86_64-linux-gnu/libgiomm-2.68.so.1.3.0
+7014396d2000-7014397ab000 r-xp 000d2000 08:22 55608516                   /usr/lib/x86_64-linux-gnu/libgiomm-2.68.so.1.3.0
+7014397ab000-70143981e000 r--p 001ab000 08:22 55608516                   /usr/lib/x86_64-linux-gnu/libgiomm-2.68.so.1.3.0
+70143981e000-701439833000 r--p 0021e000 08:22 55608516                   /usr/lib/x86_64-linux-gnu/libgiomm-2.68.so.1.3.0
+701439833000-701439834000 rw-p 00233000 08:22 55608516                   /usr/lib/x86_64-linux-gnu/libgiomm-2.68.so.1.3.0
+701439849000-70143984f000 r--p 00000000 08:22 55609274                   /usr/lib/x86_64-linux-gnu/libselinux.so.1
+70143984f000-70143986c000 r-xp 00006000 08:22 55609274                   /usr/lib/x86_64-linux-gnu/libselinux.so.1
+70143986c000-701439872000 r--p 00023000 08:22 55609274                   /usr/lib/x86_64-linux-gnu/libselinux.so.1
+701439872000-701439873000 r--p 00029000 08:22 55609274                   /usr/lib/x86_64-linux-gnu/libselinux.so.1
+701439873000-701439874000 rw-p 0002a000 08:22 55609274                   /usr/lib/x86_64-linux-gnu/libselinux.so.1
+701439876000-70143987f000 r--p 00000000 08:22 55575087                   /usr/lib/x86_64-linux-gnu/libmount.so.1.1.0
+70143987f000-7014398b3000 r-xp 00009000 08:22 55575087                   /usr/lib/x86_64-linux-gnu/libmount.so.1.1.0
+7014398b3000-7014398c0000 r--p 0003d000 08:22 55575087                   /usr/lib/x86_64-linux-gnu/libmount.so.1.1.0
+7014398c0000-7014398c2000 r--p 00049000 08:22 55575087                   /usr/lib/x86_64-linux-gnu/libmount.so.1.1.0
+7014398c2000-7014398c3000 rw-p 0004b000 08:22 55575087                   /usr/lib/x86_64-linux-gnu/libmount.so.1.1.0
+7014398c3000-7014398d2000 r--p 00000000 08:22 55578751                   /usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0
+7014398d2000-701439909000 r-xp 0000f000 08:22 55578751                   /usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0
+701439909000-701439922000 r--p 00046000 08:22 55578751                   /usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0
+701439922000-701439925000 r--p 0005e000 08:22 55578751                   /usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0
+701439925000-701439926000 rw-p 00061000 08:22 55578751                   /usr/lib/x86_64-linux-gnu/libgobject-2.0.so.0.8000.0
+701439926000-70143995a000 r--p 00000000 08:22 55608526                   /usr/lib/x86_64-linux-gnu/libglibmm-2.68.so.1.3.0
+70143995a000-70143998b000 r-xp 00034000 08:22 55608526                   /usr/lib/x86_64-linux-gnu/libglibmm-2.68.so.1.3.0
+70143998b000-7014399a4000 r--p 00065000 08:22 55608526                   /usr/lib/x86_64-linux-gnu/libglibmm-2.68.so.1.3.0
+7014399a4000-7014399a8000 r--p 0007d000 08:22 55608526                   /usr/lib/x86_64-linux-gnu/libglibmm-2.68.so.1.3.0
+7014399a8000-7014399a9000 rw-p 00081000 08:22 55608526                   /usr/lib/x86_64-linux-gnu/libglibmm-2.68.so.1.3.0
+7014399a9000-7014399b5000 r--p 00000000 08:22 45881164                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/libprism.so
+7014399b5000-701439a76000 r-xp 0000c000 08:22 45881164                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/libprism.so
+701439a76000-701439a94000 r--p 000cd000 08:22 45881164                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/libprism.so
+701439a94000-701439a97000 r--p 000eb000 08:22 45881164                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/libprism.so
+701439a97000-701439a98000 rw-p 000ee000 08:22 45881164                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/libprism.so
+70143bbe4000-70143bbe6000 r--p 00000000 08:22 55574681                   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+70143bbe6000-70143bbf8000 r-xp 00002000 08:22 55574681                   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+70143bbf8000-70143bbfe000 r--p 00014000 08:22 55574681                   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+70143bbfe000-70143bbff000 r--p 0001a000 08:22 55574681                   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+70143bbff000-70143bc00000 rw-p 0001b000 08:22 55574681                   /usr/lib/x86_64-linux-gnu/libz.so.1.3
+70143bc00000-70143bc28000 r--p 00000000 08:22 55579580                   /usr/lib/x86_64-linux-gnu/libc.so.6
+70143bc28000-70143bdb1000 r-xp 00028000 08:22 55579580                   /usr/lib/x86_64-linux-gnu/libc.so.6
+70143bdb1000-70143be00000 r--p 001b1000 08:22 55579580                   /usr/lib/x86_64-linux-gnu/libc.so.6
+70143be00000-70143be04000 r--p 001ff000 08:22 55579580                   /usr/lib/x86_64-linux-gnu/libc.so.6
+70143be04000-70143be06000 rw-p 00203000 08:22 55579580                   /usr/lib/x86_64-linux-gnu/libc.so.6
+70143bf17000-70143bf27000 r--p 00000000 08:22 55579594                   /usr/lib/x86_64-linux-gnu/libm.so.6
+70143bf27000-70143bfa6000 r-xp 00010000 08:22 55579594                   /usr/lib/x86_64-linux-gnu/libm.so.6
+70143bfa6000-70143bffe000 r--p 0008f000 08:22 55579594                   /usr/lib/x86_64-linux-gnu/libm.so.6
+70143bffe000-70143bfff000 r--p 000e7000 08:22 55579594                   /usr/lib/x86_64-linux-gnu/libm.so.6
+70143bfff000-70143c000000 rw-p 000e8000 08:22 55579594                   /usr/lib/x86_64-linux-gnu/libm.so.6
+70143c000000-70143cbce000 r--p 00000000 08:22 45881165                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/librenpython.so
+70143cbce000-70143cbcf000 ---p 00bce000 08:22 45881165                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/librenpython.so
+70143cbcf000-70143e49e000 r-xp 00bce000 08:22 45881165                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/librenpython.so
+70143e49e000-70143e5e3000 r--p 0249c000 08:22 45881165                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/librenpython.so
+70143e5e3000-70143e7a8000 rw-p 025e0000 08:22 45881165                   /home/daniel/Downloads/renpy-8.6.1-sdk/lib/py3-linux-x86_64/librenpython.so
+70143ea4c000-70143ea4e000 r--p 00000000 08:22 55608371                   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+70143ea4e000-70143ea55000 r-xp 00002000 08:22 55608371                   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+70143ea55000-70143ea56000 r--p 00009000 08:22 55608371                   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+70143ea56000-70143ea57000 r--p 0000a000 08:22 55608371                   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+70143ea57000-70143ea58000 rw-p 0000b000 08:22 55608371                   /usr/lib/x86_64-linux-gnu/libffi.so.8.1.4
+70143ea58000-70143ea5a000 r--p 00000000 08:22 55578750                   /usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0
+70143ea5a000-70143ea5c000 r-xp 00002000 08:22 55578750                   /usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0
+70143ea5c000-70143ea5d000 r--p 00004000 08:22 55578750                   /usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0
+70143ea5d000-70143ea5e000 r--p 00004000 08:22 55578750                   /usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0
+70143ea5e000-70143ea5f000 rw-p 00005000 08:22 55578750                   /usr/lib/x86_64-linux-gnu/libgmodule-2.0.so.0.8000.0
+70143ea5f000-70143ea63000 r--p 00000000 08:22 55609294                   /usr/lib/x86_64-linux-gnu/libsigc-3.0.so.0.0.0
+70143ea63000-70143ea67000 r-xp 00004000 08:22 55609294                   /usr/lib/x86_64-linux-gnu/libsigc-3.0.so.0.0.0
+70143ea67000-70143ea69000 r--p 00008000 08:22 55609294                   /usr/lib/x86_64-linux-gnu/libsigc-3.0.so.0.0.0
+70143ea69000-70143ea6a000 r--p 00009000 08:22 55609294                   /usr/lib/x86_64-linux-gnu/libsigc-3.0.so.0.0.0
+70143ea6a000-70143ea6b000 rw-p 0000a000 08:22 55609294                   /usr/lib/x86_64-linux-gnu/libsigc-3.0.so.0.0.0
+70143eae8000-70143eaec000 r--p 00000000 08:22 55576501                   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+70143eaec000-70143eb10000 r-xp 00004000 08:22 55576501                   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+70143eb10000-70143eb14000 r--p 00028000 08:22 55576501                   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+70143eb14000-70143eb15000 r--p 0002b000 08:22 55576501                   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+70143eb15000-70143eb16000 rw-p 0002c000 08:22 55576501                   /usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+70143eb19000-70143eb1a000 r--p 00000000 08:22 55579585                   /usr/lib/x86_64-linux-gnu/libdl.so.2
+70143eb1a000-70143eb1b000 r-xp 00001000 08:22 55579585                   /usr/lib/x86_64-linux-gnu/libdl.so.2
+70143eb1b000-70143eb1c000 r--p 00002000 08:22 55579585                   /usr/lib/x86_64-linux-gnu/libdl.so.2
+70143eb1c000-70143eb1d000 r--p 00002000 08:22 55579585                   /usr/lib/x86_64-linux-gnu/libdl.so.2
+70143eb1d000-70143eb1e000 rw-p 00003000 08:22 55579585                   /usr/lib/x86_64-linux-gnu/libdl.so.2
+70143eb37000-70143eb38000 r--p 00000000 08:22 55579574                   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+70143eb38000-70143eb63000 r-xp 00001000 08:22 55579574                   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+70143eb63000-70143eb6d000 r--p 0002c000 08:22 55579574                   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+70143eb6d000-70143eb6f000 r--p 00036000 08:22 55579574                   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+70143eb6f000-70143eb71000 rw-p 00038000 08:22 55579574                   /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2

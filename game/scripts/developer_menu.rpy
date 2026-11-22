@@ -1,4 +1,5 @@
 ﻿
+
 ###############################################
 # Vorhersage ladbare Bilder über RAM und VRAM #
 ###############################################
@@ -15,10 +16,27 @@ default stop_loading_layers = False
 
 
 init python:
-    import psutil
     import subprocess
     import time
     import shutil
+
+    def ram_available_bytes():
+
+        try:
+            with open("/proc/meminfo", "r") as f:
+
+                for line in f:
+
+                    if line.startswith("MemAvailable:"):
+
+                        available_kb = int(line.split()[1])
+
+                        return available_kb * 1024
+
+        except Exception as e:
+            renpy.log("RAM-Abfrage fehlgeschlagen: {}".format(e))
+
+        return None
 
     def nvidia_vram_free_mb():
         try:
@@ -43,8 +61,8 @@ init python:
 
     def update_layers_max():
         # RAM
-        ram = psutil.virtual_memory()
-        ram_mb = int(ram.available / (1000 * 1000))
+        ram = ram_available_bytes()
+        ram_mb = int(ram / (1000 * 1000))
         ram_halved = int(ram_mb / 2)
 
         # VRAM
@@ -2125,47 +2143,47 @@ screen image_move():
                             SetVariable("", False)
                             ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
-                if :
-                    timer 0.01 action SetVariable("message_query", True)
-                    timer 0.01 action Function(resize_image_move, 0.00)
-                    frame:
-                        background Solid("#84ec6e")
-                        padding(4, 2, 4, 2)
-                        xsize 442
-                        ysize 150
-                        xalign 0.5
-                        yalign 0.5
-
-                        vbox:
-                            xalign 0.5
-                            ypos 15
-                            label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-                            label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-
-                        textbutton "Return" action [
-                            SetVariable("", False)
-                            ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
-
-                if :
-                    timer 0.01 action SetVariable("message_query", True)
-                    timer 0.01 action Function(resize_image_move, 0.00)
-                    frame:
-                        background Solid("#84ec6e")
-                        padding(4, 2, 4, 2)
-                        xsize 442
-                        ysize 150
-                        xalign 0.5
-                        yalign 0.5
-
-                        vbox:
-                            xalign 0.5
-                            ypos 15
-                            label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-                            label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-
-                        textbutton "Return" action [
-                            SetVariable("", False)
-                            ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
+                # if :
+                #     timer 0.01 action SetVariable("message_query", True)
+                #     timer 0.01 action Function(resize_image_move, 0.00)
+                #     frame:
+                #         background Solid("#84ec6e")
+                #         padding(4, 2, 4, 2)
+                #         xsize 442
+                #         ysize 150
+                #         xalign 0.5
+                #         yalign 0.5
+                #
+                #         vbox:
+                #             xalign 0.5
+                #             ypos 15
+                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
+                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
+                #
+                #         textbutton "Return" action [
+                #             SetVariable("", False)
+                #             ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
+                #
+                # if :
+                #     timer 0.01 action SetVariable("message_query", True)
+                #     timer 0.01 action Function(resize_image_move, 0.00)
+                #     frame:
+                #         background Solid("#84ec6e")
+                #         padding(4, 2, 4, 2)
+                #         xsize 442
+                #         ysize 150
+                #         xalign 0.5
+                #         yalign 0.5
+                #
+                #         vbox:
+                #             xalign 0.5
+                #             ypos 15
+                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
+                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
+                #
+                #         textbutton "Return" action [
+                #             SetVariable("", False)
+                #             ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
 
 label program_queue:
