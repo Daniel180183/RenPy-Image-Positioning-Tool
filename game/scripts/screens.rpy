@@ -155,9 +155,10 @@ screen confirm(message, yes_action, no_action):
                     spacing 70
 
                     textbutton _("Yes"):
-                        action yes_action
-                        style "ipt_button"
-                        text_style "ipt_button_text"
+                        action [
+                            Function(delete_label_start_content),
+                            yes_action
+                        ] style "ipt_button" text_style "ipt_button_text"
 
                     textbutton _("No"):
                         action no_action

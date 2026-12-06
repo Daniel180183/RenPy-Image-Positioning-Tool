@@ -240,13 +240,6 @@ init python:
                 pass
                 return menu_height
 
-            # return (MOVE_REFERENCE_TIME_Y / UI_REFERENCE_HEIGHT) * (menu_height * scale)
-
-            #return MOVE_REFERENCE_TIME_Y * (UI_REFERENCE_HEIGHT / (menu_height * scale))
-
-        # else:
-        #     return MOVE_REFERENCE_TIME_Y * (current_distance / reference_distance)
-
     # Länge Bewegungsstrecke vertikal, Start image_move
     def get_move_yoffset():
         scale = get_ui_scale()
@@ -266,32 +259,53 @@ init python:
         move_yoffset = get_move_yoffset()
 
 
+transform hold_right:
+    xalign 1.0
+
+transform hold_left:
+    xalign 0.0
+
 transform move_down:
     yoffset - move_yoffset
     ease 0.5 yoffset 0
 
+transform move_down_right:
+    xalign 1.0
+    yoffset - move_yoffset
+    ease 0.5 yoffset 0
 
-transform move_up:
+transform move_down_left:
+    xalign 0.0
+    yoffset - move_yoffset
+    ease 0.5 yoffset 0
+
+transform move_up_right:
+    xalign 1.0
     yoffset 0
-    ease 0.5 yoffset - move_yoffset
+    ease 0.5 yoffset -move_yoffset
 
+transform move_up_left:
+    xalign 0.0
+    yoffset 0
+    ease 0.5 yoffset -move_yoffset
 
 transform move_to_right:
     xalign 0.0
     ease 0.5 xalign 1.0
 
-
 transform move_to_left:
     xalign 1.0
     ease 0.5 xalign 0.0
 
-
 transform scale_ui(scale):
     zoom scale
 
-
 transform rotate_label_90_left:
     rotate 270
+
+transform imh_dissolve_in:
+    alpha 0.0
+    linear 0.2 alpha 1.0
 
 
 default ipt_font = "DejaVuSansMono.ttf"
@@ -323,6 +337,7 @@ default image_width_entered = False
 default image_height_entered = False
 default image_by_pi_entered = False
 default slide_image_move_menu_right = False
+default slide_image_move_menu_left = False
 default image_move_menu_startet = False
 default reload_image_move = False
 default show_stop_message = False
@@ -361,12 +376,11 @@ default current_layer = None
 default char_entered = False
 default message_query = False
 default error_save_pos_file = False
-
 default move_yoffset = 0.0
-
-default move_duration_y = 0.0
-
-default test_var = False
+default image_move_menu_slide_up = False
+default menu_after_up_side = "left"
+default slide_time_right = False
+default slide_time_left = False
 
 
 ######################
@@ -412,6 +426,7 @@ default plus_button_console_bg_alpha_hovered = False
 default minus_button_console_bg_alpha = False
 default minus_button_console_bg_alpha_hovered = False
 default mini_console_interactive = True
+
 
 # ============================================================
 # STDOUT -> MINI-KONSOLE
@@ -996,87 +1011,125 @@ screen show_data_pos_file(file_content):
 screen image_move_hidden():
     zorder 100
 
-    if ipt_show_hidden_button:
-        textbutton "{color=#4f7649}Show image move menu{/color}" action [
-                Function(update_layers_max),
-                Function(load_move_values),
-                Hide("image_move_hidden", transition=Dissolve(0.2)),
-                SetVariable("ipt_show_hidden_button", False),
-                SetVariable("image_move_menu_slide_down", True),
-                Call("program_queue")
-            ] xalign 0.0 yalign 0.0 style "ipt_button" text_style "ipt_button_text" text_size 8 hover_background hover_color
+    if show_image_move_hidden:
+        frame:
+            background None
+            padding (0, 0)
+            xfill True
+            yfill True
+            at imh_dissolve_in
 
-        label "{[project_name_color]}[project_name]   v[project_version]{/color}" xalign 1.0 yalign 1.0 text_size 18
+            textbutton "{color=#4f7649}Show image move menu{/color}" action [
+                    Function(update_layers_max),
+                    Function(load_move_values),
+                    Hide("image_move_hidden", transition=Dissolve(0.2)),
+                    SetVariable("show_image_move_hidden", False),
+                    SetVariable("image_move_menu_slide_down", True),
+                    Call("program_queue")
+                ] xalign 0.0 yalign 0.0 style "ipt_button" text_style "ipt_button_text" text_size 8 hover_background hover_color
 
-        textbutton "{color=#4f7649}Return to main menu" action [
-            MainMenu(confirm = False)
-        ] xalign 1.0 yalign 0.0 style "ipt_button" text_style "ipt_button_text" text_size 8 hover_background hover_color
+            label "{[project_name_color]}[project_name]   v[project_version]{/color}" xalign 1.0 yalign 1.0 text_size 18
 
+            textbutton "{color=#4f7649}Return to main menu{/color}" action [
+                MainMenu(confirm = False)
+            ] xalign 1.0 yalign 0.0 style "ipt_button" text_style "ipt_button_text" text_size 8 hover_background hover_color
+
+
+label restart_image_move:
+    $ reload_image_move = False
+    call program_queue
+    return
+
+
+# screen image_move():
+#     if renpy.in_rollback():
+#         timer 0.01 action Return()
+#
+#     if reload_image_move:
+#         timer 0.01 action Call("restart_image_move")
+#
+#     if slide_time_right:
+#         timer 0.6 repeat False action [
+#             SetVariable("menu_after_up_side", "right"),
+#             SetVariable("slide_time_right", False)
+#         ]
+#
+#     frame:
+#         foreground None
+#         background None
+#         padding (0, 0)
+#
+#         if slide_image_move_menu_right and not image_move_menu_slide_up:
+#             at move_to_right
+#
+#         if slide_image_move_menu_left and not image_move_menu_slide_up:
+#             at move_to_left
+#
+#         if (image_move_menu_slide_down
+#             and not show_input_frame
+#             and not return_button
+#             and not char_entered
+#             and not message_query
+#             and menu_after_up_side == "left"):
+#             at move_down_left
+#
+#         if image_move_menu_slide_up:
+#             if menu_after_up_side == "right":
+#                 at move_up_right
+#
+#             timer 0.6 repeat False action [
+#                 SetVariable("return_button", False),
+#                 SetVariable("char_entered", False),
+#                 SetVariable("message_query", False),
+#                 SetVariable("show_image_move_hidden", True),
+#                 SetVariable("config.rollback_enabled", True),
+#                 SetVariable("image_move_menu_slide_down", False),
+#                 SetVariable("image_move_menu_slide_up", False),
+#                 Return()
+#                 ]
 
 screen image_move():
     if renpy.in_rollback():
         timer 0.01 action Return()
 
-    if not reload_image_move:
-        timer 0.01 repeat False action [
-                SetVariable("image_move_menu_startet", True),
-                SetVariable("move_into_screen", True)
-            ]
+    if reload_image_move:
+        timer 0.01 action Call("restart_image_move")
+
+    text "up:[image_move_menu_slide_up] right:[slide_image_move_menu_right] left:[slide_image_move_menu_left]" ypos 550 xpos 10 color "#ffff00"
 
     frame:
         foreground None
         background None
         padding (0, 0)
+        xalign (1.0 if slide_image_move_menu_right else 0.0)
 
-        if reload_image_move:
-            yalign 0.0
+        if image_move_menu_slide_up:
+            if slide_image_move_menu_right:
+                at move_up_right
+            else:
+                at move_up_left
 
-
-        # if (slide_image_move_menu_right):
-        #     at move_to_right
-        #     yalign 0.0
-        #
-        # if (not slide_image_move_menu_right):
-        #     at move_to_right
-        #     yalign 0.0
-
-        # if slide_image_move_menu_right:
-        #     at move_to_left
-        #     yalign 0.1
-        #
-        # if (not slide_image_move_menu_right
-        #     and not variable_monitoring_startet):
-        #     at move_to_right
-        #     yalign 0.1
-
-        # if (image_move_menu_startet):
-        #     at move_down
-
-        # if (not move_into_screen:
-        #     if not slide_image_move_menu_right:
-        #         xalign 0.0
-        #
-        #     if slide_image_move_menu_right:
-        #         xalign 1.0
-        #
-        #     at move_up
-
-        if (image_move_menu_slide_down
+            timer 0.6 repeat False action [
+                SetVariable("slide_image_move_menu_left", False),
+                SetVariable("image_move_menu_slide_down", False),
+                SetVariable("image_move_menu_slide_up", False),
+                SetVariable("return_button", False),
+                SetVariable("char_entered", False),
+                SetVariable("message_query", False),
+                SetVariable("show_image_move_hidden", True),
+                SetVariable("config.rollback_enabled", True),
+                Return()
+            ]
+        elif slide_image_move_menu_right:
+            at move_to_right
+        elif slide_image_move_menu_left:
+            at move_to_left
+        elif (image_move_menu_slide_down
             and not show_input_frame
             and not return_button
             and not char_entered
             and not message_query):
             at move_down
-
-        if not image_move_menu_slide_down:
-            at move_up
-            timer 0.5 repeat False action [
-                SetVariable("return_button", False),
-                SetVariable("char_entered", False),
-                SetVariable("message_query", False),
-                SetVariable("config.rollback_enabled", True),
-                Return()
-                ]
 
         frame:
             foreground None
@@ -1373,26 +1426,26 @@ screen image_move():
 
                                         if current_layer != -1:
                                             if h_flip:
-                                                textbutton "{color=#cb1e1e}Flip h" action [
+                                                textbutton "{color=#cb1e1e}Flip h{/color}" action [
                                                     SetVariable("h_flip", False),
                                                     Jump("restart_image")
                                                 ] style "ipt_button" text_style "ipt_button_text" xsize 109 ysize 32 text_size 14 background first_pm_button_color hover_background hover_color
 
                                             else:
-                                                textbutton "{color=#4f7649}Flip h" action [
+                                                textbutton "{color=#4f7649}Flip h{/color}" action [
                                                     SetVariable("h_flip", True),
                                                     Jump("restart_image")
                                                 ] style "ipt_button" text_style "ipt_button_text" xsize 109 ysize 32 text_size 14 background first_pm_button_color hover_background hover_color
 
                                         if current_layer != -1:
                                             if v_flip:
-                                                textbutton "{color=#cb1e1e}Flip v" action [
+                                                textbutton "{color=#cb1e1e}Flip v{/color}" action [
                                                     SetVariable("v_flip", False),
                                                     Jump("restart_image")
                                                 ] style "ipt_button" text_style "ipt_button_text" xsize 109 ysize 32 text_size 14 background second_button_color hover_background hover_color
 
                                             else:
-                                                textbutton "{color=#4f7649}Flip v" action [
+                                                textbutton "{color=#4f7649}Flip v{/color}" action [
                                                     SetVariable("v_flip", True),
                                                     Jump("restart_image")
                                                 ] style "ipt_button" text_style "ipt_button_text" xsize 109 ysize 32 text_size 14 background second_button_color hover_background hover_color
@@ -1402,7 +1455,7 @@ screen image_move():
 
                                         textbutton "Flip v" style "ipt_button" text_style "ipt_button_text" xsize 109 ysize 32 text_size 14 background second_button_color
 
-                        textbutton "{color=0a2bb5}Estimated maximum number of layers: [layers_max]" style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20
+                        textbutton "{color=0a2bb5}Estimated maximum number of layers: [layers_max]{/color}" style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20
 
                         hbox:
                             if (not show_input_frame
@@ -1414,7 +1467,7 @@ screen image_move():
                                 and not show_invalid_float_message
                                 and not show_current_image_parameters
                                 and not show_invalid_int_message):
-                                textbutton "{color=#4f7649}Image size:\nWidth = [image_width] | Height = [image_height]\nBytes / pixel = [image_bytes_pixel]" action [
+                                textbutton "{color=#4f7649}Image size:\nWidth = [image_width] | Height = [image_height]\nBytes / pixel = [image_bytes_pixel]{/color}" action [
                                     Jump("input_image_size")
                                 ] style "ipt_button" text_style "ipt_button_text" xsize 262 ysize 60 background second_button_color hover_background hover_color
 
@@ -1428,7 +1481,7 @@ screen image_move():
                                 and not show_current_image_parameters
                                 and not layer == -1
                                 and not show_invalid_int_message):
-                                textbutton "{color=#4f7649}Get parameters\nof the last\nloaded image." action [
+                                textbutton "{color=#4f7649}Get parameters\nof the last\nloaded image.{/color}" action [
                                     Jump("get_image_info")
                                     ] style "ipt_button" text_style "ipt_button_text" xsize 160 ysize 60 background first_pm_button_color hover_background hover_color
 
@@ -1453,7 +1506,7 @@ screen image_move():
                                 or show_invalid_int_message):
                                 textbutton "Get parameters\nof the last\nloaded image." style "ipt_button" text_style "ipt_button_text" xsize 160 ysize 60 background first_pm_button_color
 
-                        textbutton "{color=0a2bb5}Number of active layers: [layer + 1]" style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20
+                        textbutton "{color=0a2bb5}Number of active layers: [layer + 1]{/color}" style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20
 
                         if (move_layers_simultan
                             and not show_input_frame
@@ -1464,7 +1517,7 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Move layers simultaneously: on" action [
+                            textbutton "{color=#4f7649}Move layers simultaneously: on{/color}" action [
                                 SetVariable("move_layers_simultan", False),
                                 SetVariable("selected_layer", 0)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 background second_button_color hover_background hover_color
@@ -1480,7 +1533,7 @@ screen image_move():
                                 or show_invalid_float_message
                                 or show_current_image_parameters
                                 or show_invalid_int_message)):
-                                textbutton "{color=#4f7649}Move layers simultaneously: off" style "ipt_button" text_style "ipt_button_text" xsize 422 background second_button_color
+                                textbutton "{color=#4f7649}Move layers simultaneously: off{/color}" style "ipt_button" text_style "ipt_button_text" xsize 422 background second_button_color
 
                                 textbutton "Move layers individually: off" style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20
 
@@ -1495,7 +1548,7 @@ screen image_move():
                             and not show_invalid_int_message):
                             textbutton "Move layers simultaneously: off" style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 background second_button_color
 
-                            textbutton "{color=#4f7649}Move layers individually: on" action [
+                            textbutton "{color=#4f7649}Move layers individually: on{/color}" action [
                                 SetVariable("move_layers_simultan", True),
                                 Hide("image_loading_error"),
                                 SetVariable("image_found", False)
@@ -1524,7 +1577,7 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Selected layer: [selected_layer + 1]" action [
+                            textbutton "{color=#4f7649}Selected layer: [selected_layer + 1]{/color}" action [
                                 Hide("image_loading_error"),
                                 SetVariable("image_found", False),
                                 Jump("restart_layer_counter")
@@ -1557,7 +1610,7 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Input file location":
+                            textbutton "{color=#4f7649}Input file location{/color}":
                                 id "image_move_scale_minus"
                                 action [
                                 Hide("image_loading_error"),
@@ -1586,7 +1639,7 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Delete layer(s)" action [
+                            textbutton "{color=#4f7649}Delete layer(s){/color}" action [
                                 SetVariable("delete_mode", "layers"),
                                 SetVariable("selected_layer", -1),
                                 Hide("image_loading_error"),
@@ -1617,7 +1670,8 @@ screen image_move():
                             and not show_invalid_int_message):
                             textbutton "{color=#cb1e1e}Continue game and delete image(s){/color}" action [
                                 SetVariable("delete_mode", "continue"),
-                                SetVariable("delete_query", True)
+                                SetVariable("delete_query", True),
+                                SetVariable("image_move_menu_slide_up", True)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 hover_background hover_color
 
                         if (not show_input_frame
@@ -1629,8 +1683,8 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Continue game" action [
-                                SetVariable("image_move_menu_slide_down", False)
+                            textbutton "{color=#4f7649}Continue game{/color}" action [
+                                SetVariable("image_move_menu_slide_up", True)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 hover_background hover_color
 
                         if (show_input_frame
@@ -1653,7 +1707,7 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Save layer data" action [
+                            textbutton "{color=#4f7649}Save layer data{/color}" action [
                                 SetVariable("delete_mode", "continue"),
                                 SetVariable("show_saving", True)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 background second_button_color hover_background hover_color
@@ -1731,7 +1785,7 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Delete layer data" action [
+                            textbutton "{color=#4f7649}Delete layer data{/color}" action [
                                 SetVariable("delete_query_data_pos_file", True)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 hover_background hover_color
 
@@ -1789,14 +1843,18 @@ screen image_move():
                                         style("ipt_text")
 
                         if not slide_image_move_menu_right:
-                            textbutton "{color=#4f7649}Menu on the right" action [
+                            textbutton "{color=#4f7649}Menu on the right{/color}" action [
                                 SetVariable("slide_image_move_menu_right", True),
+                                SetVariable("reload_image_move", True),
+                                SetVariable("slide_image_move_menu_left", False),
+                                SetVariable("slide_time_right", True)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 background second_button_color hover_background hover_color
 
                         if slide_image_move_menu_right:
-                            textbutton "{color=#4f7649}Menu on the left" action [
-                                SetVariable("image_move_menu_startet", False),
-                                SetVariable("slide_image_move_menu_right", False),
+                            textbutton "{color=#4f7649}Menu on the left{/color}" action [
+                                SetVariable("slide_image_move_menu_left", True),
+                                SetVariable("reload_image_move", True),
+                                SetVariable("slide_image_move_menu_right", False)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20 background second_button_color hover_background hover_color
 
                         if (persistent.data_position_file
@@ -1808,7 +1866,7 @@ screen image_move():
                             and not show_invalid_float_message
                             and not show_current_image_parameters
                             and not show_invalid_int_message):
-                            textbutton "{color=#4f7649}Show saved layer data" action [
+                            textbutton "{color=#4f7649}Show saved layer data{/color}" action [
                                 Hide("image_move"),
                                 Hide("image_move_hidden"),
                                 Jump("show_layer_pos_txt")
@@ -1818,7 +1876,7 @@ screen image_move():
                             textbutton "Show saved layer data" style "ipt_button" text_style "ipt_button_text" xsize 422 ysize 20
 
                     vbox:
-                        textbutton "{color=#4f7649}+":
+                        textbutton "{color=#4f7649}+{/color}":
                             action [
                                 Function(resize_image_move, + 0.01)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 20 ysize 122 background "#6bc059" hover_background hover_color
@@ -1826,14 +1884,14 @@ screen image_move():
                         fixed:
                             xsize 20
                             ysize 280
-                            textbutton "{color=#4f7649}Menu Scaling" style "ipt_button" text_style "ipt_center_button_text" xsize 280 ysize 20 at rotate_label_90_left background "#63b552"
+                            textbutton "{color=#4f7649}Menu Scaling{/color}" style "ipt_button" text_style "ipt_center_button_text" xsize 280 ysize 20 at rotate_label_90_left background "#63b552"
 
-                        textbutton "{color=#4f7649}-":
+                        textbutton "{color=#4f7649}-{/color}":
                             action [
                                 Function(resize_image_move, - 0.01)
                             ] style "ipt_button" text_style "ipt_button_text" xsize 20 ysize 122 background "#6bc059" hover_background hover_color
 
-                textbutton "{color=#4f7649}Open/Close Console (SHIFT + F1)" action [
+                textbutton "{color=#4f7649}Open/Close Console (SHIFT + F1){/color}" action [
                         ToggleVariable("mini_console_open")
                     ] style "ipt_button" text_style "ipt_button_text" xsize 442 background second_button_color hover_background hover_color
 
@@ -1844,7 +1902,7 @@ screen image_move():
                         xsize 442
                         ysize 150
                         xalign 0.5
-                        textbutton "{color=4f7649}Return" action [
+                        textbutton "{color=4f7649}Return{/color}" action [
                         SetVariable("layers_simultan", False),
                         SetVariable("image_move_active", False),
                         SetVariable("show_input_frame", False),
@@ -1866,28 +1924,28 @@ screen image_move():
 
                         vbox:
                             if show_file_input:
-                                text "{color=4f7649}Please enter the folder path and file name, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the folder path and file name, then press Enter:{/color}" size 18 style("ipt_text")
 
                             if show_rotate_input:
-                                text "{color=4f7649}Please enter the rotate range, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the rotate range, then press Enter:{/color}" size 18 style("ipt_text")
 
                             if image_width_entered:
-                                text "{color=4f7649}Please enter the image width, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the image width, then press Enter:{/color}" size 18 style("ipt_text")
 
                             if image_height_entered:
-                                text "{color=4f7649}Please enter the image height, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the image height, then press Enter:{/color}" size 18 style("ipt_text")
 
                             if  image_by_pi_entered:
-                                text "{color=4f7649}Please enter the bytes per pixel, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the bytes per pixel, then press Enter:{/color}" size 18 style("ipt_text")
 
                             if show_zoom_input:
-                                text "{color=4f7649}Please enter the zoom range, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the zoom range, then press Enter:{/color}" size 18 style("ipt_text")
 
                             if show_xalign_input:
-                                text "{color=4f7649}Please enter the xalign range, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the xalign range, then press Enter:{/color}" size 18 style("ipt_text")
 
                             if show_yalign_input:
-                                text "{color=4f7649}Please enter the yalign range, then press Enter:" size 18 style("ipt_text")
+                                text "{color=4f7649}Please enter the yalign range, then press Enter:{/color}" size 18 style("ipt_text")
 
                             input:
                                 if show_file_input:
@@ -1951,9 +2009,9 @@ screen image_move():
                         ysize 150
                         xalign 0.5 yalign 0.5
 
-                        label "{color=#cb1e1e}{b}Image file not found.{/b}\n\nPlease enter the correct folder path and the file name, including the file extension.\n\nSupported file types: png, jpg, jpeg, webp, avif, svg" text_style "ipt_button_text"
+                        label "{color=#cb1e1e}{b}Image file not found.{/b}\n\nPlease enter the correct folder path and the file name, including the file extension.\n\nSupported file types: png, jpg, jpeg, webp, avif, svg{/color}" text_style "ipt_button_text"
 
-                        textbutton "{color=#4f7649}Return" action [
+                        textbutton "{color=#4f7649}Return{/color}" action [
                         SetVariable("image_loading_error", False)
                         ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
@@ -1971,7 +2029,7 @@ screen image_move():
                             xalign 0.5
                             ypos 15
                             spacing 10
-                            label "{color=#cb1e1e}Are you sure you want to delete all layers?" xalign 0.5 text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Are you sure you want to delete all layers?{/color}" xalign 0.5 text_style "ipt_button_text"
 
                             hbox:
                                 xalign 0.5
@@ -1979,7 +2037,7 @@ screen image_move():
                                 spacing 100
 
                                 if delete_mode == "layers":
-                                    textbutton "{color=#cb1e1e}Yes" xsize 50 action [
+                                    textbutton "{color=#cb1e1e}Yes{/color}" xsize 50 action [
                                     SetVariable("layers_max", 0),
                                     SetVariable("stop_loading_layers", False),
                                     SetVariable("config.rollback_enabled", True),
@@ -1987,13 +2045,13 @@ screen image_move():
                                     ] style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
                                 if delete_mode == "continue":
-                                    textbutton "{color=#cb1e1e}Yes" xsize 50 action [
+                                    textbutton "{color=#cb1e1e}Yes{/color}" xsize 50 action [
                                         SetVariable("move_into_screen", False),
                                         SetVariable("config.rollback_enabled", True),
                                         Jump("delete_image_move")
                                     ] style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
-                                textbutton "{color=#238626}No" xsize 50 action [
+                                textbutton "{color=#238626}No{/color}" xsize 50 action [
                                     SetVariable("delete_query", False)
                                 ] style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
@@ -2012,19 +2070,19 @@ screen image_move():
                             xalign 0.5
                             ypos 15
                             spacing 10
-                            label "{color=#cb1e1e}Are you sure you want to delete all position data from the file?" xalign 0.5 text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Are you sure you want to delete all position data from the file?{/color}" xalign 0.5 text_style "ipt_button_text"
 
                             hbox:
                                 xalign 0.5
                                 ypos 25
                                 spacing 100
 
-                                textbutton "{color=#cb1e1e}Yes" xsize 50 text_size 16 action [
+                                textbutton "{color=#cb1e1e}Yes{/color}" xsize 50 text_size 16 action [
                                 SetVariable("delete_query_data_pos_file", False),
                                 SetVariable("show_deleting", True)
                                 ] style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
-                                textbutton "{color=#238626}No" xsize 50 text_size 16 action [
+                                textbutton "{color=#238626}No{/color}" xsize 50 text_size 16 action [
                                 SetVariable("delete_query_data_pos_file", False),
                                 Jump("program_queue")
                                 ] style "ipt_button" text_style "ipt_button_text" hover_background hover_color
@@ -2044,8 +2102,8 @@ screen image_move():
                             xalign 0.5
                             ypos 15
                             spacing 10
-                            label "{color=#cb1e1e}Maximum number of layers reached." xalign 0.5 text_style "ipt_button_text"
-                            label "{color=#cb1e1e}Please delete the current layers." xalign 0.5 text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Maximum number of layers reached.{/color}" xalign 0.5 text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Please delete the current layers.{/color}" xalign 0.5 text_style "ipt_button_text"
 
                         textbutton "Return" action [
                         SetVariable("show_stop_message", False)
@@ -2065,8 +2123,8 @@ screen image_move():
                         vbox:
                             xalign 0.5
                             ypos 15
-                            label "{color=#cb1e1e}Invalid input." xsize 416 text_style "ipt_button_text"
-                            label "{color=#cb1e1e}Only values between 0.01 and 1.00 are valid." xsize 416 text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Invalid input.{/color}" xsize 416 text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Only values between 0.01 and 1.00 are valid.{/color}" xsize 416 text_style "ipt_button_text"
 
                         textbutton "Return" action [
                         SetVariable("show_invalid_float_message", False)
@@ -2086,8 +2144,8 @@ screen image_move():
                         vbox:
                             xalign 0.5
                             ypos 15
-                            label "{color=#cb1e1e}Invalid input." xsize 416  text_style "ipt_button_text"
-                            label "{color=#cb1e1e}Only values between 1 and 360 are valid." xsize 416  text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Invalid input.{/color}" xsize 416  text_style "ipt_button_text"
+                            label "{color=#cb1e1e}Only values between 1 and 360 are valid.{/color}" xsize 416  text_style "ipt_button_text"
 
                         textbutton "Return" action [
                             SetVariable("show_invalid_int_message", False)
@@ -2105,20 +2163,20 @@ screen image_move():
 
                         vbox:
                             ypos 15
-                            label "{color=0a2bb5}Parameters of the last loaded image:\n" text_size 16
-                            label "{color=0a2bb5}Width = [info['width']] | Height = [info['height']]" text_style "ipt_button_text" xalign 0.5
-                            label "{color=0a2bb5}Bytes per pixel = [info['bpp']]" text_style "ipt_button_text" xalign 0.5
+                            label "{color=0a2bb5}Parameters of the last loaded image:{/color}\n" text_size 16
+                            label "{color=0a2bb5}Width = [info['width']] | Height = [info['height']]{/color}" text_style "ipt_button_text" xalign 0.5
+                            label "{color=0a2bb5}Bytes per pixel = [info['bpp']]{/color}" text_style "ipt_button_text" xalign 0.5
 
                         hbox:
                             xsize 402 yalign 1.0
-                            textbutton "{color=#4f7649}Apply current parameters for\nthe storage calculation." action [
+                            textbutton "{color=#4f7649}Apply current parameters for\nthe storage calculation.{/color}" action [
                             SetVariable("image_width", info['width']),
                             SetVariable("image_height", info['height']),
                             SetVariable("image_bytes_pixel", info['bpp']),
                             Function(update_layers_max)
                             ] xalign 0.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
-                        textbutton "{color=#4f7649}Return" action [
+                        textbutton "{color=#4f7649}Return{/color}" action [
                         SetVariable("show_current_image_parameters", False)
                         ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
@@ -2143,61 +2201,17 @@ screen image_move():
                             SetVariable("", False)
                             ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
 
-                # if :
-                #     timer 0.01 action SetVariable("message_query", True)
-                #     timer 0.01 action Function(resize_image_move, 0.00)
-                #     frame:
-                #         background Solid("#84ec6e")
-                #         padding(4, 2, 4, 2)
-                #         xsize 442
-                #         ysize 150
-                #         xalign 0.5
-                #         yalign 0.5
-                #
-                #         vbox:
-                #             xalign 0.5
-                #             ypos 15
-                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-                #
-                #         textbutton "Return" action [
-                #             SetVariable("", False)
-                #             ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
-                #
-                # if :
-                #     timer 0.01 action SetVariable("message_query", True)
-                #     timer 0.01 action Function(resize_image_move, 0.00)
-                #     frame:
-                #         background Solid("#84ec6e")
-                #         padding(4, 2, 4, 2)
-                #         xsize 442
-                #         ysize 150
-                #         xalign 0.5
-                #         yalign 0.5
-                #
-                #         vbox:
-                #             xalign 0.5
-                #             ypos 15
-                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-                #             label "{color=#cb1e1e}" xsize 416  text_style "ipt_button_text"
-                #
-                #         textbutton "Return" action [
-                #             SetVariable("", False)
-                #             ] xalign 1.0 yalign 1.0 style "ipt_button" text_style "ipt_button_text" hover_background hover_color
-
 
 label program_queue:
-    window hide
+    $ renpy.block_rollback()
+    $ config.rollback_enabled = False
 
     if not renpy.in_rollback():
-        $ renpy.block_rollback()
-        $ config.rollback_enabled = False
         call screen image_move
 
-    window show
-
+    $ slide_image_move_menu_right = False
+    $ slide_image_move_menu_left = False
     $ char_entered = False
-    $ ipt_show_hidden_button = True
     return
 
 
@@ -2808,41 +2822,8 @@ label save_layer_data:
 
     jump program_queue
 
-    #     get_date_time = show_date_time()
-    #
-    #     with open(file_path, "a") as file:
-    #         file.write("\n\n{b}________________________________________________{/b}")
-    #         file.write("\n\n{b}Layer data on: {/b}" + "{b}" + get_date_time + "{/b}")
-    #
-    #         for layer, current_layer in enumerate(layer_slots):
-    #             if current_layer.active:
-    #                 file.write("\n\n{b}Layer " + str(layer) + "{/b}")
-    #                 file.write("\nPath and filename: " + str(current_layer.image))
-    #                 file.write("\nXZoom: " + str(current_layer.xzoom))
-    #                 file.write("\nYZoom: " + str(current_layer.yzoom))
-    #                 file.write("\nRotate: " + str(current_layer.rotate))
-    #                 file.write("\nXalign: " + str(current_layer.xalign))
-    #                 file.write("\nYalign: " + str(current_layer.yalign))
-    #                 file.write("\nHorizontal Flip: " + str(current_layer.h_flip))
-    #                 file.write("\nVertical Flip: " + str(current_layer.v_flip) + "\n")
-    #
-    # jump program_queue
-
 
 label show_layer_pos_txt:
-#     python:
-#         current_directory = os.getcwd()
-#         project_name = os.path.basename(config.basedir)
-#
-#         file_path = os.path.join(
-#             "/",
-#             current_directory,
-#             project_name,
-#             "game",
-#             "scripts",
-#             "layer_positions.txt")
-
-
     $ text = renpy.open_file("scripts/layer_positions.txt", encoding="utf-8").read()
 
     call screen show_data_pos_file(text) with Dissolve(0.2)
@@ -2910,6 +2891,7 @@ screen search_projects_menu():
             if not store.search_running:
                 textbutton "{color=#4f7649}Return" action [
                     Hide("found_projects_screen", transition = Dissolve(0.2)),
+                    Function(delete_label_start_content),
                     SetVariable("start_search_menu", False),
                     SetVariable("data_project_file", False),
                     MainMenu(confirm = False)
@@ -3004,8 +2986,8 @@ screen message_window(message):
 
                     vbox:
                         spacing 5
-                        text "{color=#cd1e1e}{b}Could not load file:{/b}{/color}" size 18 font ipt_font
-                        text "{color=#cd1e1e}[message]" size 18 xmaximum 520 font ipt_font
+                        text "{color=#cd1e1e}{b}Could not load file:{/b}{/color}" size 12 font ipt_font
+                        text "{color=#cd1e1e}[message]" size 12 xmaximum 520 font ipt_font
 
                 vbar:
                     value YScrollValue("error_viewport")
@@ -3079,6 +3061,7 @@ screen search_progress():
                                 ] style "ipt_button" text_style "ipt_center_button_text" xsize 260
 
                             textbutton "Delete RenPy projects data" action [
+                                    Function(delete_label_start_content),
                                     SetVariable("data_project_file", False)
                                 ] style "ipt_button" text_style "ipt_center_button_text" xsize 260
 
@@ -3115,6 +3098,41 @@ screen search_progress():
                         timer 0.1 action [
                             Return()
                         ]
+
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
+init python:
+    import os
+    import getpass
+    import shutil
+    import subprocess
+    import time
+
+    MASK_USERNAME_IN_UI = False      # True = Benutzernamen in Anzeigen verschleiern
+    DOC_USERNAME = "username"      # Ersatzname für die Dokumentation
+
+    def mask_username(text):
+        if not MASK_USERNAME_IN_UI or not text:
+            return text
+
+        result = str(text)
+        real_user = getpass.getuser()
+        home_dir = os.path.expanduser("~")
+
+        # Zuerst den vollständigen Home-Pfad ersetzen
+        if home_dir and home_dir != "/":
+            result = result.replace(home_dir, "/home/" + DOC_USERNAME)
+
+        # Zusätzlich einzelne Vorkommen des Benutzernamens maskieren
+        if real_user:
+            result = result.replace(real_user, DOC_USERNAME)
+            result = result.replace("daniel180183", DOC_USERNAME)
+
+        return result
+
+# Für die Dokumentation... ------------------- Ende ----------------------
+
 
 init python:
     EXCLUDED_DIRS = ["launcher", "gui", "assets"]
@@ -3246,7 +3264,23 @@ init python:
             + path[-part_length:]
         )
 
-    def search_thread(start_dir = None):
+    def search_thread(start_dirs = None):
+        if start_dirs is None:
+            start_dirs = START_DIRS
+
+        elif isinstance(start_dirs, str):
+            start_dirs = [start_dirs]
+
+        # Die folgende Zeile nutzt List Comprehension (Listenabstraktion):
+        # valid_dirs = [d for d in start_dirs if d and os.path.isdir(d)]
+
+        # Ausgeschrieben:
+        valid_dirs = []
+
+        for d in start_dirs:
+            if d and os.path.isdir(d):
+                valid_dirs.append(d)
+
         output_file = os.path.join(
             store.OUTPUT_DIR,
             "scripts/renpy_label_start_found.txt"
@@ -3267,39 +3301,48 @@ init python:
         # Alle rpy Dateien sammeln
         # --------------------------------
 
-        store.search_status = (
-            "Collecting rpy files"
-        )
-
+        store.search_status = "Collecting rpy files"
         all_files = []
 
-        global search_current_path
+# Für die Dokumentation... ------------------- Beginn --------------------
 
-        for root, dirs, files in os.walk(start_dir):
-            parts = os.path.normpath(root).split(os.sep)
+        for base_dir in valid_dirs:
+            for root, dirs, files in os.walk(base_dir):
+                parts = os.path.normpath(root).split(os.sep)
 
-            # Aktuell durchsuchten Ordner anzeigen
-            search_current_path = shorten_path(root)
+                # Aktuell durchsuchten Ordner anzeigen
+                store.search_current_path = mask_username(shorten_path(root))
 
-            if store.search_cancel_requested:
-                store.search_running = False
-                store.search_status = "Search cancelled."
-                return
+                if store.search_cancel_requested:
+                    store.search_running = False
+                    store.search_status = "Search cancelled."
+                    return
 
-            # Ausgeschlossene Ordner nicht durchsuchen
-            dirs[:] = [d for d in dirs if d not in EXCLUDED_DIRS]
-            parts = os.path.normpath(root).split(os.sep)
+                # Ausgeschlossene Ordner nicht durchsuchen
+                # Die folgende Zeile nutzt List Comprehension (Listenabstraktion):
+                #dirs[:] = [d for d in dirs if d not in EXCLUDED_DIRS]
 
-            if "game" not in parts:
-                continue
+                # Ausgeschrieben:
+                filtered_dirs = []
 
-            for file in files:
-                if file.lower().endswith(".rpy"):
-                    all_files.append(
-                        os.path.join(root, file)
-                    )
+                for d in dirs:
+                    if d not in EXCLUDED_DIRS:
+                        filtered_dirs.append(d)
 
-        total_files = len(all_files)
+                dirs[:] = filtered_dirs
+
+# Für die Dokumentation... ------------------- Ende ----------------------
+
+                if "game" not in parts:
+                    continue
+
+                for file in files:
+                    if file.lower().endswith(".rpy"):
+                        all_files.append(
+                            os.path.join(root, file)
+                        )
+
+            total_files = len(all_files)
 
         # --------------------------------
         # Phase 2:
@@ -3330,7 +3373,12 @@ init python:
             store.search_status = (
                 "\"label start:\" searching"
             )
-            store.search_current_file = path
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
+            store.search_current_file = mask_username(path)
+
+# Für die Dokumentation... ------------------- Ende ----------------------
 
             try:
                 with open(
@@ -3418,7 +3466,13 @@ init python:
                         store.found_project_buttons.append(
                             {
                                 "path": line,
-                                "display": display
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
+                                "display": mask_username(display)
+
+# Für die Dokumentation... ------------------- Ende ----------------------
+
                             }
                         )
 
@@ -3467,13 +3521,27 @@ init python:
                     break
 
             # 3. Überprüfung und Auswertung
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
             if not found_script:
-                message = f"Keine .rpy-Datei in '{game_path}' oder deren Unterordnern gefunden."
-            else:
-                script_file = found_script
-                # game_path ist hier garantiert auf das Hauptverzeichnis /game festgelegt
-                print(f"Game-Pfad: {game_path}")
-                print(f"Gefundene Skript-Datei: {script_file}")
+                message = f"Keine script.rpy in '{game_path}' oder deren Unterordnern gefunden."
+                store.error_found = True
+                store.message_window_open = True
+
+                renpy.show_screen(
+                    "message_window",
+                    message=mask_username(message)
+                )
+
+                renpy.transition(Dissolve(0.2))
+                return
+
+            script_file = found_script
+            print(f"Game-Pfad: {game_path}")
+            print(f"Gefundene Skript-Datei: {script_file}")
+
+# Für die Dokumentation... ------------------- Ende ----------------------
 
             if not os.path.isfile(script_file):
                 message = (
@@ -3490,6 +3558,7 @@ init python:
                     original_lines = f.readlines()
 
                 overlay_line = (
+                    '    show_image_move_hidden = True\n'
                     '    config.overlay_screens.append("image_move_hidden")\n\n'
                     'python:\n'
                     '    update_layers_max()\n'
@@ -3613,44 +3682,6 @@ init python:
                             )
                         )
 
-                # Quellprojekt:
-                # store.OUTPUT_DIR/game/psutil
-                source_psutil = os.path.join(
-                    store.OUTPUT_DIR,
-                    "psutil"
-                    )
-
-                # Zielprojekt:
-                # .../game/psutil
-                target_psutil_folder = game_path
-
-                target_psutil = os.path.join(
-                    target_psutil_folder,
-                    "psutil"
-                )
-
-                if os.path.isdir(source_psutil):
-                    shutil.copytree(
-                        source_psutil,
-                        target_psutil,
-                        dirs_exist_ok=True
-                        )
-
-                    message += (
-                        "\n\n{{color=#238626}}Copied {{b}}psutil{{/b}} folder:{{/color}}\n{}"
-                        .format(
-                            target_psutil
-                        )
-                    )
-
-                else:
-                    message += (
-                        "\n\nWarning:\n"
-                        "psutil folder not found:\n{}"
-                        .format(
-                            source_psutil
-                        )
-                    )
 
                 ##################
                 # Fonts kopieren #
@@ -3660,10 +3691,10 @@ init python:
                     "DejaVuSansMono.ttf"
                 ]
 
-                # Ziel: .../game/Fonts
+                # Ziel: .../game/fonts
                 target_fonts_folder = os.path.join(
                     game_path,
-                    "Fonts"
+                    "fonts"
                 )
 
                 # Fonts-Ordner im Zielprojekt erzeugen
@@ -3676,7 +3707,7 @@ init python:
                 search_fonts_folder = [
                     os.path.join(
                         store.OUTPUT_DIR,
-                        "Fonts"
+                        "fonts"
                     )
                 ]
 
@@ -3731,7 +3762,13 @@ init python:
 
             renpy.show_screen(
                 "message_window",
-                message=message
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
+                message=mask_username(message)
+
+# Für die Dokumentation... ------------------- Ende ----------------------
+
             )
 
             renpy.transition(
@@ -3745,7 +3782,13 @@ init python:
 
             renpy.show_screen(
                 "message_window",
-                message="\n{}".format(e)
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
+                message=mask_username("\n{}".format(e))
+
+# Für die Dokumentation... ------------------- Ende ----------------------
+
             )
 
             renpy.transition(
@@ -3763,12 +3806,63 @@ init python:
             store.search_status = "Search cancelled."
             return
 
+    def delete_label_start_content():
+        output_dir = getattr(store, "OUTPUT_DIR", None)
+
+        if not output_dir:
+            store.OUTPUT_DIR = None
+            store.error_found = True
+            store.message_window_open = True
+            renpy.show_screen(
+                "message_window",
+                message=mask_username("\nOUTPUT_DIR ist leer oder nicht gesetzt.")
+            )
+            renpy.transition(Dissolve(0.2))
+            return
+
+        filename = os.path.join(
+            output_dir,
+            "scripts/renpy_label_start_found.txt"
+        )
+
+        try:
+            with open(filename, "w", encoding="utf-8") as f:
+                pass
+
+            store.data_project_file = False
+            store.found_project_buttons = []
+            store.search_matches = []
+
+        except Exception as e:
+            store.error_found = True
+            store.message_window_open = True
+            renpy.show_screen(
+                "message_window",
+                message=mask_username("\n{}".format(e))
+            )
+            renpy.transition(Dissolve(0.2))
+
+
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
+# init python:
+#     START_DIRS = [
+#         "/home/daniel/Daten/RenPy/Projects",
+#         "/media/daniel/bazzite-nvidia_fedora/home/daniel180183/Data/Daten/Programmierung/Spieleentwicklung/RenPy/Projects"
+#         ]
+
+init python:
+    START_DIRS = [
+        "/"
+    ]
+
+# Für die Dokumentation... ------------------- Ende ----------------------
+
 
 label search_projects:
     $ search_projects_menu_opened = False
     show screen search_projects_menu
-
-    $ START_DIR = "/home/daniel/Daten/RenPy/renpy-8.5.3-sdk"
 
     python:
         current_directory = os.path.abspath(config.gamedir)
@@ -3776,7 +3870,13 @@ label search_projects:
     $ OUTPUT_DIR = current_directory
 
     show screen search_progress with Dissolve(0.2)
-    $ renpy.invoke_in_thread(search_thread, START_DIR)
+
+# Für die Dokumentation... ------------------- Beginn --------------------
+
+    $ renpy.invoke_in_thread(search_thread, START_DIRS)
+
+# Für die Dokumentation... ------------------- Ende ----------------------
+
     call screen search_progress
     show screen found_projects_screen with Dissolve(0.2)
     $ renpy.restart_interaction()

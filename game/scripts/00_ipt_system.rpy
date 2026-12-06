@@ -3,8 +3,6 @@ init offset = 100
 
 define config.quit_action = Quit(confirm=True)
 
-default ipt_show_hidden_button = True
-
 init -1 python:
 
     # -------------------------------------------------------------

@@ -1,22 +1,19 @@
 
-init -999 python:
+init -998 python:
 
     import os
     import ctypes
 
-    sdk_path = "/home/daniel/Downloads/renpy-8.6.1-sdk"
-
     project_path = (
-        sdk_path + "/RenPy_Image_Positioning_Tool_V0.1.0.7"
+        os.path.join("/[project_name][project_version]")
     )
 
     renpython_path = (
-        sdk_path + "/lib/py3-linux-x86_64/librenpython.so"
+        os.path.join("/lib/py3-linux-x86_64/librenpython.so")
     )
 
     diagnose_file = os.path.join(
-        project_path,
-        "python_diagnose.txt"
+        os.path.join("python_diagnosis.txt")
     )
 
     symbols = [

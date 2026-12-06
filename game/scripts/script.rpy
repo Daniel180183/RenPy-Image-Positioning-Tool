@@ -1,21 +1,26 @@
 
 init python:
-    config.overlay_screens.append("image_move_hidden")
+    show_image_move_hidden = True
+
+    if "image_move_hidden" not in config.overlay_screens:
+        config.overlay_screens.append("image_move_hidden")
 
 
-# label main_menu:
-#     call screen main_menu
-#     return
+label main_menu:
+    call screen main_menu
+    return
 
 
 label start:
 
-    # if start_search_menu:
-    #     scene ingame_background
-    #     call screen search_projects_menu
-    #
-    # if start_image_pos_tool:
-    scene ingame_background
+    if start_search_menu:
+        $ show_image_move_hidden = False
+        scene ingame_background
+        call screen search_projects_menu
+
+    if start_image_pos_tool:
+        $ show_image_move_hidden = True
+        scene ingame_background
 
     # Here begins your game script.
 
